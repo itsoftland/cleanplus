@@ -1,0 +1,55 @@
+{
+ "charts": [
+  {
+   "chart_name": "Average Working Hours",
+   "label": "Average Working Hours"
+  },
+  {
+   "chart_name": "Daily Outpass Issued",
+   "label": "Daily Outpass Issued"
+  },
+  {
+   "chart_name": "Late Entry Chart",
+   "label": "Late Entry"
+  },
+  {
+   "chart_name": "Daily Attendance Count",
+   "label": "Daily Attendance Count"
+  }
+ ],
+ "content": "[{\"id\":\"_ggdBgnwXz\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Reports &amp; Charts</span>\",\"col\":12}},{\"id\":\"22uk17_NmS\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Daily Attendance Count\",\"col\":12}},{\"id\":\"XHXFXYWTyi\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Average Working Hours\",\"col\":12}},{\"id\":\"CQBn3IZ2mk\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Late Entry\",\"col\":12}},{\"id\":\"V3pN8iR3ZP\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Late Entry Per Day\",\"col\":12}},{\"id\":\"Tb8CDQspDs\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Daily Outpass Issued\",\"col\":12}}]",
+ "creation": "2025-10-27 14:03:19.511424",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "chart",
+ "idx": 0,
+ "indicator_color": "cyan",
+ "is_hidden": 0,
+ "label": "Reports & Charts",
+ "links": [],
+ "modified": "2025-10-28 10:19:59.323184",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Reports & Charts",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "CleanPlus",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 3.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Late Entry Per Day",
+   "link_to": "Late Entries",
+   "report_ref_doctype": "Employee Checkin",
+   "type": "Report"
+  }
+ ],
+ "title": "Reports & Charts"
+}

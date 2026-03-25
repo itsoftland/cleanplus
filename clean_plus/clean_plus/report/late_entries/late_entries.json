@@ -1,0 +1,53 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-10-27 15:53:26.831889",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "mandatory": 0,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 1,
+ "is_standard": "Yes",
+ "letterhead": null,
+ "modified": "2026-01-21 15:23:24.722819",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Late Entries",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT\n    ec.employee AS \"Employee ID:Link/Employee:150\",\n    e.employee_name AS \"Employee Name:Data:180\",\n    ec.time AS \"First Checkin:Datetime:180\",\n    s.name AS \"Shift:Link/Shift Type:120\",\n    s.start_time AS \"Shift Start:Time:120\",\n    ADDTIME(s.start_time, '0:30:00') AS \"Late Limit:Time:120\",\n    IF(TIME(ec.time) > ADDTIME(s.start_time, '0:30:00'), 'Yes', 'No') AS \"Is Late Entry:Data:100\",\n    DATE(ec.time) AS \"Date:Date:120\"\nFROM `tabEmployee Checkin` ec\nLEFT JOIN `tabEmployee` e ON e.name = ec.employee\nLEFT JOIN `tabShift Type` s ON s.name = e.default_shift\nWHERE ec.log_type = 'IN'\nAND ec.time = (\n    SELECT MIN(ec2.time)\n    FROM `tabEmployee Checkin` ec2\n    WHERE ec2.employee = ec.employee\n    AND DATE(ec2.time) = DATE(ec.time)\n)\nAND DATE(ec.time) = %(date)s\nAND TIME(ec.time) > ADDTIME(s.start_time, '0:30:00')\nORDER BY ec.time ASC;\n",
+ "ref_doctype": "Employee Checkin",
+ "report_name": "Late Entries",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "Employee Self Service"
+  },
+  {
+   "role": "Management"
+  }
+ ],
+ "timeout": 0
+}

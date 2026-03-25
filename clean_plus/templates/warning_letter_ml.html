@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Warning Letter - {{ employee_data.employee_name }}</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans Malayalam", "Helvetica", Arial, sans-serif;
+      font-size: 12px;
+      color: #111;
+      line-height: 1.45;
+      padding: 20px 28px 36px 28px;
+      box-sizing: border-box;
+    }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+    .company-block { max-width: 66%; }
+    .company-name { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .company-meta { font-size: 11px; color: #222; }
+    .logo { max-width: 150px; max-height: 60px; object-fit: contain; }
+    hr.divider { border: 0; border-top: 1px solid #bbb; margin: 12px 0 14px 0; }
+    .meta-row { margin-bottom: 10px; font-size: 12px; }
+    .recipient { margin-bottom: 8px; white-space: pre-line; font-size: 12px; }
+    .subject { font-weight:700; font-size: 13px; margin: 6px 0 10px 0; }
+    .body { font-size: 12px; margin-bottom: 12px; text-align: justify; }
+    .summary { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+    .summary th, .summary td { border: 1px solid #000; padding: 8px; text-align: left; vertical-align: top; }
+    .summary th { background: #f5f5f5; width: 24%; }
+    .closing { margin-top: 14px; }
+    .sign-block { margin-top: 20px; }
+    .sign-line { display:inline-block; border-top: 1px solid #000; padding-top: 6px; width: 220px; }
+    .footer { position: fixed; left: 0; right: 0; bottom: 8mm; text-align: center; font-size: 10px; color: #444; }
+    .header, .recipient, .summary, .closing { page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="company-block">
+      <div class="company-name">Cleanplus Industries Pvt. Ltd.</div>
+      <div class="company-meta">
+        (Formerly: CleanPlus Apparel Industries Pvt. Ltd.)<br/>
+        Plot A-15, KINFRA International Apparel Parks,<br/>
+        Kazhakuttom, St. Xavier's College P.O., Thiruvananthapuram 695 586, Kerala<br/>
+        Ph: 0471-3501200 / 201 / 202 | Email: info@cleanplusgroup.com<br/>
+        Web: www.cleanplusgroup.com
+      </div>
+    </div>
+
+    <div>
+      <img src="{{ logo_url or '/assets/sil/cleanplusn.png' }}" alt="CleanPlus Logo" class="logo"/>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="meta-row">
+    തീയതി: {{ frappe.utils.formatdate(frappe.utils.nowdate()) }}
+  </div>
+
+  <div class="recipient">
+    To:<br/>
+    <strong>{{ employee_data.employee_name }}</strong><br/>
+    {% if employee_data.designation %}{{ employee_data.designation }}<br/>{% endif %}
+    {% if employee_data.employee_id %}Employee ID: {{ employee_data.employee_id }}<br/>{% endif %}
+    {% if employee_data.custom_address %}{{ employee_data.custom_address }}<br/>{% endif %}
+    {% if employee_data.cell_number %}Mobile: {{ employee_data.cell_number }}<br/>{% endif %}
+  </div>
+
+  <div class="subject">വിഷയം: {{ employee_data.reason }} സംബന്ധിച്ച മുന്നറിയിപ്പ്</div>
+
+  <div class="body">
+    പ്രിയപ്പെട്ട {{ employee_data.employee_name }},<br/><br/>
+    താഴെ വിശദീകരിച്ചിരിക്കുന്ന സംഭവവുമായി ബന്ധപ്പെട്ട് നിങ്ങളുടെ പെരുമാറ്റം/പ്രവർത്തനക്ഷമത സംബന്ധിച്ച് ഈ കത്ത് ഒരു ഔദ്യോഗിക മുന്നറിയിപ്പായി നൽകുന്നതാണ്. വിഷയത്തെ പരിശോധിച്ചപ്പോൾ, സ്ഥാപനത്തിന്റെ നിർദ്ദേശാനുസൃതമായ ശീലങ്ങൾക്കും ജോലിസ്ഥല ചട്ടങ്ങൾക്കും വിരുദ്ധമായ ഒരു പ്രവൃത്തിയാണ് സംഭവിച്ചതെന്ന് കണ്ടെത്തപ്പെട്ടിരിക്കുന്നു.
+  </div>
+
+  <table class="summary">
+    <tr>
+      <th>കാരണം</th>
+      <td>{{ employee_data.reason }}</td>
+    </tr>
+    <tr>
+      <th>നിർദ്ദേശിച്ച നടപടി</th>
+      <td>{{ employee_data.action }}</td>
+    </tr>
+    <tr>
+      <th>സംഭവത്തിന്റെ വിശദാംശങ്ങൾ</th>
+      <td>{{ employee_data.description or 'Not provided' }}</td>
+    </tr>
+  </table>
+
+  <div class="body">
+    മുകളിൽ പറഞ്ഞ വിവരങ്ങളുടെ അടിസ്ഥാനത്തിൽ, ഈ കത്തിൽ അറിയിച്ചിരിക്കുന്ന അനുചിതമായ പ്രവർത്തിക്കു വേണ്ട നടപടി കമ്പനി സ്വീകരിക്കുന്നതാണ്. ഭാവിയിൽ സമാനമായ പെരുമാറ്റം ആവർത്തിക്കുകയാണെങ്കിൽ, കൂടുതൽ കർശനമായ ശാസന നടപടികൾ, ആവശ്യമെങ്കിൽ ജോലിയിൽ നിന്നുള്ള നീക്കലടക്കം, സ്വീകരിക്കേണ്ട സാഹചര്യം ഉണ്ടാകാനിടയുണ്ട്.
+  </div>
+
+  <div class="closing">
+    നന്ദിയോടെ,<br/><br/>
+    Cleanplus Industries Pvt. Ltd.<br/>
+    <div class="sign-block">
+      <div class="sign-line"></div><br/>
+      അധികാരപ്പെട്ട ഒപ്പ്
+    </div>
+  </div>
+
+  <div class="footer">
+    CIN: U96010KL2001PTC014672 | Udyam: KL-12-00005587 | GST: 32AAECA3291P1Z0
+  </div>
+
+</body>
+</html>

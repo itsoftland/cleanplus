@@ -1,0 +1,44 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-10-27 15:55:13.105321",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letterhead": null,
+ "modified": "2026-01-21 15:23:59.879222",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Late Entries Count",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT\n    DATE(ec.time) AS \"Date:Date:120\",\n    COUNT(ec.employee) AS \"Late Entries:Int:150\"\nFROM `tabEmployee Checkin` ec\nLEFT JOIN `tabEmployee` e ON e.name = ec.employee\nLEFT JOIN `tabShift Type` s ON s.name = e.default_shift\nWHERE ec.log_type = 'IN'\nAND ec.time = (\n    SELECT MIN(ec2.time)\n    FROM `tabEmployee Checkin` ec2\n    WHERE ec2.employee = ec.employee\n    AND DATE(ec2.time) = DATE(ec.time)\n)\nAND TIME(ec.time) > ADDTIME(s.start_time, '0:30:00')\nGROUP BY DATE(ec.time)\nORDER BY DATE(ec.time) DESC;\n",
+ "ref_doctype": "Employee Checkin",
+ "report_name": "Late Entries Count",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "Employee Self Service"
+  },
+  {
+   "role": "Management"
+  }
+ ],
+ "timeout": 0
+}

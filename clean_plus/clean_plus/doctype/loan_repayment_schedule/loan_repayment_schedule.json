@@ -1,0 +1,84 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-11-26 09:06:54.939826",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "repayment_month_year",
+  "repayment_date",
+  "paid_amount",
+  "paid_amount_copy",
+  "installment_amount",
+  "is_paid",
+  "salary_slip",
+  "payment_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "repayment_month_year",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Repayment Month"
+  },
+  {
+   "fieldname": "repayment_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Repayment Date"
+  },
+  {
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Paid Amount"
+  },
+  {
+   "fieldname": "installment_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Installment Amount"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_paid",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Paid"
+  },
+  {
+   "fieldname": "salary_slip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Salary Slip",
+   "options": "Salary Slip"
+  },
+  {
+   "fieldname": "payment_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Payment Date"
+  },
+  {
+   "fieldname": "paid_amount_copy",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Paid Amount Copy"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-11-26 12:25:21.278916",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Loan Repayment Schedule",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,50 @@
+{
+ "charts": [
+  {
+   "chart_name": "Outgoing Salary",
+   "label": "Outgoing Salary"
+  }
+ ],
+ "content": "[{\"id\":\"h56fsmZkn8\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h1\\\">Payroll Data</span>\",\"col\":12}},{\"id\":\"xtlVxNBq2-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Salary Structure\",\"col\":6}},{\"id\":\"rG6r6PunIB\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Outgoing Salary(Last month)\",\"col\":6}},{\"id\":\"ITMXyOvPFC\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Outgoing Salary\",\"col\":12}}]",
+ "creation": "2025-12-02 11:03:31.909473",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "accounting",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 1,
+ "label": "Payroll Data",
+ "links": [],
+ "modified": "2026-01-21 09:14:34.030319",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Payroll Data",
+ "number_cards": [
+  {
+   "label": "Total Salary Structure",
+   "number_card_name": "Total Salary Structure"
+  },
+  {
+   "label": "Total Outgoing Salary(Last month)",
+   "number_card_name": "Total Outgoing Salary(Last month)"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "Shirin Asal",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "Clean Plus ViewAll"
+  }
+ ],
+ "sequence_id": 5.0,
+ "shortcuts": [],
+ "title": "Payroll Data"
+}

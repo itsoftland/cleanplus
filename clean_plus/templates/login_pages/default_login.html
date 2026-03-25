@@ -1,0 +1,121 @@
+{% extends "templates/web.html" %}
+
+{% block style %}
+<style>
+    .login-content-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: var(--bg-color);
+    }
+    
+    .page-card {
+        width: 100%;
+        max-width: 400px;
+        padding: var(--padding-xl);
+        background: var(--card-bg);
+        box-shadow: var(--card-shadow);
+        border-radius: var(--border-radius-lg);
+    }
+
+    .form-signin {
+        width: 100%;
+    }
+
+    .form-signin .btn {
+        margin-top: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="login-content-page">
+    <div class="page-card">
+        
+        <div class="text-center" style="margin-bottom: 20px;">
+            <img src="{{ frappe.get_hooks('app_logo_url')[-1] or '/assets/frappe/images/frappe-framework-logo.svg' }}" 
+                 alt="App Logo" 
+                 style="max-height: 40px; width: auto;">
+        </div>
+
+        <div class="text-center" style="margin-bottom: 20px;">
+            <h4>{{ _("Login") }}</h4>
+        </div>
+
+        <form class="form-signin" role="form">
+            
+            <div class="form-group">
+                <label class="form-label sr-only" for="login_email">{{ _("Email") }}</label>
+                <div class="email-field">
+                    <input type="text" id="login_email" class="form-control" 
+                           placeholder="{{ _('Jane Doe') }}" required autofocus 
+                           autocomplete="username">
+                    <svg class="field-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 14V14C14 14 14 14 14 14ZM2 14V14C2 14 2 14 2 14ZM8 8C8 8 8 8 8 8Z" fill="#1F272E"/>
+                        </svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label sr-only" for="login_password">{{ _("Password") }}</label>
+                <div class="password-field">
+                    <input type="password" id="login_password" class="form-control" 
+                           placeholder="•••••" required autocomplete="current-password">
+                </div>
+            </div>
+
+            <button class="btn btn-sm btn-primary btn-block btn-login" type="submit">
+                {{ _("Login") }}
+            </button>
+
+            <div class="text-center" style="margin-top: 15px;">
+                <a href="/update-password" class="text-muted text-small">
+                    {{ _("Forgot Password?") }}
+                </a>
+            </div>
+        </form>
+        
+        {% if social_login_enabled %}
+            <div class="social-logins">
+                <div class="or-separator">{{ _("OR") }}</div>
+                {% for provider in providers %}
+                    <a href="{{ provider.auth_url }}" class="btn btn-default btn-sm btn-block">
+                        {{ provider.provider_name }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    // Standard Frappe Login Logic to handle API call
+    frappe.ready(function() {
+        $(".form-signin").on("submit", function(event) {
+            event.preventDefault();
+            var args = {};
+            args.cmd = "login";
+            args.usr = $("#login_email").val();
+            args.pwd = $("#login_password").val();
+            args.device = "desktop";
+
+            frappe.call({
+                type: "POST",
+                args: args,
+                callback: function(r) {
+                    if(r.message == "Logged In"){
+                        window.location.href = "/app";
+                    } else {
+                        frappe.msgprint(__("Invalid Login"));
+                    }
+                },
+                btn: $(".btn-login")
+            });
+        });
+    });
+</script>
+{% endblock %}

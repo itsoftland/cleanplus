@@ -1,0 +1,58 @@
+{
+ "charts": [
+  {
+   "chart_name": "Designation Wise Employee Count",
+   "label": "Designation Wise Employee Count"
+  },
+  {
+   "chart_name": "Department Wise Employee Count",
+   "label": "Department Wise Employee Count"
+  }
+ ],
+ "content": "[{\"id\":\"NW98LDp2k0\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h1\\\">Employee Data</span>\",\"col\":12}},{\"id\":\"0rLPa1U6Lu\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Employees\",\"col\":4}},{\"id\":\"zsZsbd0ZY2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"New Hires (This Year)\",\"col\":4}},{\"id\":\"MSFtxWxLqx\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Employee Exits (This Year)\",\"col\":4}},{\"id\":\"70nEpn0wvu\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Designation Wise Employee Count\",\"col\":6}},{\"id\":\"m7ym0brwgE\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Department Wise Employee Count\",\"col\":6}}]",
+ "creation": "2025-12-02 10:48:50.465835",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "dashboard",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Employee Data",
+ "links": [],
+ "modified": "2026-01-20 17:21:03.674256",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Employee Data",
+ "number_cards": [
+  {
+   "label": "Total Employees",
+   "number_card_name": "Total Employees"
+  },
+  {
+   "label": "New Hires (This Year)",
+   "number_card_name": "New Hires (This Year)"
+  },
+  {
+   "label": "Employee Exits (This Year)",
+   "number_card_name": "Employee Exits (This Year)"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "Shirin Asal",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Clean Plus ViewAll"
+  },
+  {
+   "role": "HR Manager"
+  }
+ ],
+ "sequence_id": 4.0,
+ "shortcuts": [],
+ "title": "Employee Data"
+}

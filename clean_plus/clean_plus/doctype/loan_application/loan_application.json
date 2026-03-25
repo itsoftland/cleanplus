@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2025-11-26 09:12:26.002603",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_mjeh",
+  "amended_from",
+  "section_break_ewfa",
+  "naming_series",
+  "posting_date",
+  "employee",
+  "employee_name",
+  "department",
+  "loan_type",
+  "advance_section_section",
+  "advance_amount",
+  "advance_repayment_month",
+  "loan_section_section",
+  "loan_amount",
+  "installments_count",
+  "installment_amount",
+  "column_break_yqid",
+  "month_selection_html",
+  "repayment_schedule_section_section",
+  "repayment_schedule",
+  "status_section_section",
+  "total_amount",
+  "repaid_amount",
+  "remaining_balance",
+  "loan_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_mjeh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Loan Application",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_ewfa",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "LOAN-.YYYY.-"
+  },
+  {
+   "default": "Today",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loan_type",
+   "fieldtype": "Select",
+   "label": "Loan Type",
+   "options": "\nAdvance\nLoan"
+  },
+  {
+   "depends_on": "eval:doc.loan_type=='Advance'",
+   "fieldname": "advance_section_section",
+   "fieldtype": "Section Break",
+   "label": "Advance Section"
+  },
+  {
+   "fieldname": "advance_amount",
+   "fieldtype": "Currency",
+   "label": "Advance Amount"
+  },
+  {
+   "fieldname": "advance_repayment_month",
+   "fieldtype": "Select",
+   "label": "Repayment Month"
+  },
+  {
+   "depends_on": "eval:doc.loan_type=='Loan'",
+   "fieldname": "loan_section_section",
+   "fieldtype": "Section Break",
+   "label": "Loan Section"
+  },
+  {
+   "fieldname": "loan_amount",
+   "fieldtype": "Currency",
+   "label": "Loan Amount"
+  },
+  {
+   "fieldname": "installments_count",
+   "fieldtype": "Int",
+   "label": "Number of Installments"
+  },
+  {
+   "fieldname": "installment_amount",
+   "fieldtype": "Currency",
+   "label": "Installment Amount"
+  },
+  {
+   "fieldname": "column_break_yqid",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "month_selection_html",
+   "fieldtype": "HTML",
+   "label": "Select Repayment Months"
+  },
+  {
+   "fieldname": "repayment_schedule_section_section",
+   "fieldtype": "Section Break",
+   "label": "Repayment Schedule Section"
+  },
+  {
+   "fieldname": "repayment_schedule",
+   "fieldtype": "Table",
+   "label": "Repayment Schedule",
+   "options": "Loan Repayment Schedule"
+  },
+  {
+   "fieldname": "status_section_section",
+   "fieldtype": "Section Break",
+   "label": "Status Section"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "repaid_amount",
+   "fieldtype": "Currency",
+   "label": "Repaid Amount"
+  },
+  {
+   "fieldname": "remaining_balance",
+   "fieldtype": "Currency",
+   "label": "Remaining Balance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loan_status",
+   "fieldtype": "Select",
+   "label": "Loan Status",
+   "options": "Draft\nApproved\nPartially Repaid\nFully Repaid"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-11-26 12:42:09.261035",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Loan Application",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

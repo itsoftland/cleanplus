@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-08-13 11:37:15.571621",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "time",
+  "log_type",
+  "session_duration",
+  "custom_linked_outpass"
+ ],
+ "fields": [
+  {
+   "fieldname": "time",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Time"
+  },
+  {
+   "fieldname": "log_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Log Type",
+   "options": "\nIN\nOUT"
+  },
+  {
+   "depends_on": "eval:doc.log_type == \"OUT\"",
+   "fieldname": "session_duration",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Session Duration",
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_linked_outpass",
+   "fieldtype": "Data",
+   "label": "Linked Outpass",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-03-10 11:44:10.247616",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Security Gate Sessions",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

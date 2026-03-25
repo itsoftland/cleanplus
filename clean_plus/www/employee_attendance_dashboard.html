@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0c5054;
+            --primary-light: #e8f1fd;
+            --secondary: #afdde5;
+            --tertiary: #024950; 
+            --success: #28a745;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --border: #dee2e6;
+            --transition: all 0.3s ease;
+            --btn-padding: 8px 12px;
+            --btn-radius: 8px;
+            --transition: 150ms ease;
+        }
+
+        body {
+            background-color: #e2eaeb;
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .page-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            zoom: 0.8;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg,#0c5054,#769da5);
+            color: white;
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .equal-height-row {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .equal-height-row .card-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            padding: 25px;
+            margin-bottom: 25px;
+            max-height: 95%;
+            transition: var(--transition);
+        }
+
+        .section-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .table-container {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-state {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .data-view-toggle {
+            background-color: #e2e8f0;
+            border-radius: 15px;
+            padding: 2px;
+            display: inline-flex;
+            gap: 4px;
+            margin-left: 30px;
+        }
+
+        .toggle-btn {
+            padding: 15px 15px;
+            border: none;
+            background: transparent;
+            color: #374151; /* A neutral dark gray */
+            border-radius: 15px; /* Slightly less than the container */
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 180px; /* Adjusted width */
+            text-align: center;
+        }
+
+        .toggle-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.6);
+            color: var(--primary);
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 3px 10px rgba(12, 80, 84, 0.2), 0 1px 4px rgba(12, 80, 84, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .toggle-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(12, 80, 84, 0.2);
+        }
+
+        /* Column hiding utility */
+        .hide-column {
+            display: none !important;
+        }
+        
+        .btn-export {
+            background: #effaf6;
+            color: #0b6b56;
+            border: 1px solid #d1f1e3;
+            padding: var(--btn-padding);
+            border-radius: var(--btn-radius);
+            font-weight: 600;
+            transition: background var(--transition), transform var(--transition);
+            position: relative;
+            }
+        .btn-export:hover { background: #e0f6ec; transform: translateY(-1px); }
+        .btn-export:active { transform: translateY(0); }
+        .btn-export:focus { outline: none; box-shadow: 0 0 0 4px rgba(11,107,86,0.10); }
+        .btn-export[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+        /* Export dropdown styles */
+        .export-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .export-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #d1f1e3;
+            border-radius: var(--btn-radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            z-index: 1000;
+            display: none;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .export-dropdown-menu.show {
+            display: block;
+        }
+        
+        .export-dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background var(--transition);
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .export-dropdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .export-dropdown-item:hover {
+            background: #e0f6ec;
+            color: #0b6b56;
+        }
+        
+        .export-dropdown-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #e6e9ee;
+            padding: var(--btn-padding);
+            border-radius: var(--btn-radius);
+            font-weight: 600;
+            transition: background var(--transition), color var(--transition);
+            }
+
+        .btn-reset:hover { background: #f8fafc; color: #374151; }
+        .btn-reset:focus { outline: none; box-shadow: 0 0 0 4px rgba(55,65,81,0.06); }
+        .btn-reset[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-download {
+            background: #effaf6;
+            color: #0b6b56;
+            border: 1px solid #d1f1e3;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 150ms ease, transform 150ms ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            }
+
+        .btn-download:hover { background: #e0f6ec; transform: translateY(-1px); }
+        .btn-download:active { transform: translateY(0); }
+        .btn-download:focus { outline: none; box-shadow: 0 0 0 4px rgba(11,107,86,0.10); }
+        .btn-download[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 3rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            margin: 0 5px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: pulse-dot 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes pulse-dot {
+            0%, 80%, 100% {
+                transform: scale(0.3);
+                opacity: 0.5;
+            } 40% {
+                transform: scale(1.0);
+                opacity: 1;
+            }
+        }
+
+        .loading-text {
+            margin-top: 15px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .employee-image {
+            width: 40px; height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--primary-light);
+            display: block; margin: 0 auto;
+            transition: var(--transition);
+            position: relative; z-index: 1;
+        }
+
+        .employee-image:hover {
+            transform: scale(1.1);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-cell {
+            text-align: center; vertical-align: middle;
+            padding: 8px; width: 70px; position: relative;
+        }
+
+        .image-cell::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 100%;
+            transform: translateY(-50%);
+            width: 120px; height: 120px;
+            background-image: var(--hover-image);
+            background-size: cover; background-position: center;
+            border-radius: 8px; border: 3px solid var(--primary);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0; visibility: hidden;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            margin-left: 10px;
+        }
+
+        .image-cell:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .status-unclosed {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+            color: #9d174d;
+            border: 1px solid #f9a8d4;
+            font-weight: 600;
+        }
+        
+        .fixed-table { table-layout: fixed; width: 100%; }
+        .fixed-table th, .fixed-table td { word-wrap: break-word; overflow-wrap: break-word; }
+
+        .manager-table th:nth-child(1) { width: 10%; }
+        .manager-table th:nth-child(2) { width: 16%; }
+        .manager-table th:nth-child(3) { width: 16%; }
+        .manager-table th:nth-child(4) { width: 13%; }
+        .manager-table th:nth-child(5) { width: 11.5%; }
+        .manager-table th:nth-child(6) { width: 11.5%; }
+        .manager-table th:nth-child(7) { width: 12%; }
+        .manager-table th:nth-child(8) { width: 10%; }
+        
+        /* Column width definitions for attendance view */
+        .fixed-table.attendance-view th:nth-child(1) { width: 8%; }    /* Profile */
+        .fixed-table.attendance-view th:nth-child(2) { width: 20%; }   /* Employee Name */
+        .fixed-table.attendance-view th:nth-child(3) { width: 16%; }   /* Department */
+        .fixed-table.attendance-view th:nth-child(4) { width: 10%; }   /* Status */
+        .fixed-table.attendance-view th:nth-child(5) { width: 9%; }    /* Check In */
+        .fixed-table.attendance-view th:nth-child(6) { width: 9%; }    /* Check Out */
+        .fixed-table.attendance-view th:nth-child(7) { width: 10%; }   /* Daily Avg */
+        .fixed-table.attendance-view th:nth-child(9) { width: 10%; }    /* Actions */
+
+        /* Overtime view columns */
+        .fixed-table.overtime-view th:nth-child(1) { width: 8%; }      /* Profile */
+        .fixed-table.overtime-view th:nth-child(2) { width: 20%; }     /* Employee Name */
+        .fixed-table.overtime-view th:nth-child(3) { width: 16%; }     /* Department */
+        .fixed-table.overtime-view th:nth-child(4) { width: 15%; }     /* Reports To */
+        .fixed-table.overtime-view th:nth-child(5) { width: 15%; }     /* Check In */
+        .fixed-table.overtime-view th:nth-child(6) { width: 15%; }     /* Check Out */
+        .fixed-table.overtime-view th:nth-child(7) { width: 10%; }     /* Overtime */
+
+        .table th { background-color: var(--primary); color: white; font-weight: 600; vertical-align: middle; padding: 15px; }
+        .table td { vertical-align: middle; padding: 12px 15px; }
+        .table-hover tbody tr:hover { background-color: var(--primary-light); }
+        
+        .more-button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            padding: 6px 12px; 
+            font-size: 0.85rem; 
+            font-weight: 500; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+        }
+        
+        .more-button:hover { 
+            background: #0c595f; 
+            transform: translateY(-1px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+            color: white; 
+        }
+
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-present { background: linear-gradient(135deg, #d4edda, #c3e6cb); color: #155724; border: 1px solid #c3e6cb; }
+        .status-absent { background: linear-gradient(135deg, #f8d7da, #f1b0b7); color: #721c24; border: 1px solid #f1b0b7; }
+        .status-onleave {background: linear-gradient(135deg, #fff3cd, #ffeeba); color: #856404; border: 1px solid #ffeeba;}
+        .status-halfday {background: linear-gradient(135deg, #d1ecf1, #bee5eb); color: #0c5460; border: 1px solid #bee5eb;}
+        .status-holiday {background: linear-gradient(135deg, #e2e3e5, #d6d8db); color: #383d41; border: 1px solid #d6d8db;}
+        .ongoing-session { color: #28a745; font-weight: bold; animation: pulse 2s infinite; }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+        .search-container { position: relative; flex: 2; min-width: 250px; }
+        .search-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--secondary); pointer-events: none; }
+        .dropdown-options { position: absolute; top: 100%; left: 0; right: 0; z-index: 1000; max-height: 280px; overflow-y: auto; background: white; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; }
+        .dropdown-item { padding: 10px 15px; border-bottom: 1px solid var(--border); transition: var(--transition); cursor: pointer; }
+        .dropdown-item:hover { background: var(--primary-light); }
+        .filters-container { background: var(--light); border-radius: 8px; padding: 15px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+        .filter-group { flex: 1; min-width: 180px; }
+        .filter-label { display: block; margin-bottom: 6px; font-weight: 500; color: var(--tertiary); font-size: 0.9rem; }
+        .form-control, .form-select { border: 1px solid var(--border); border-radius: 6px; padding: 10px; transition: var(--transition); }
+        .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(44, 111, 187, 0.25); }
+        
+        .stats-card { 
+            background: white; 
+            border-radius: 8px; 
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
+            border-left: 4px solid var(--primary); 
+        }
+        
+        .stats-label { 
+            font-size: 0.8rem; 
+            color: var(--tertiary); 
+            margin-bottom: 3px; 
+        }
+        
+        .stats-value { 
+            font-size: 1.2rem; 
+            font-weight: 600; 
+            color: var(--primary); 
+        }
+        
+        .sort-btn { background: transparent; border: none; padding: 0; font-size: 0.9rem; color: var(--secondary); transition: var(--transition); }
+        .sort-btn:hover { color: white; }
+        .modal-header { background: linear-gradient(to right, #0f766e, #155e75); color: white; }
+        .modal-content { border-radius: 10px; overflow: hidden; }
+        .attendance-summary { display: flex; gap: 15px; margin-bottom: 20px; }
+        .summary-card { flex: 1; background: white; border-radius: 8px; padding: 15px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: var(--transition); }
+        .summary-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .summary-number { font-size: 2rem; font-weight: bold; margin-bottom: 5px; }
+        .summary-label { color: #666; font-size: 0.9rem; }
+        .present-number { color: #28a745; }
+        .absent-number { color: #dc3545; }
+        .total-number { color: var(--primary); }
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 15px 0; border-top: 1px solid var(--border); }
+        .pagination-info { color: var(--primary); font-size: 0.9rem; }
+        .pagination-controls { display: flex; align-items: center; gap: 10px; }
+        .page-link { color: var(--primary); border: 1px solid var(--border); }
+        .page-link:hover { background-color: var(--primary-light); }
+        .page-item.active .page-link { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .error-message { color: #dc3545; text-align: center; padding: 20px; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; }
+
+        .modal-body .performance-overview.manager-hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .filters-container, .attendance-summary, .pagination-container { flex-direction: column; gap: 15px; }
+            .page-container { padding: 15px; }
+            .equal-height-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <header class="dashboard-header d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="text-white fw-bold mb-1" style="font-size: 1.6rem;">Attendance Dashboard</h2>
+                <small class="text-light" style="opacity: 0.85;">Track Employee Attendance and Performance</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-user-circle text-white me-2" style="font-size: 1.5rem;"></i>
+                <span class="text-white fw-semibold" id="current-user-name" style="font-size: 1rem;"></span>
+            </div>
+        </header>
+
+        <div class="attendance-summary">
+            <div class="summary-card" onclick="filterBySummary('total')">
+                <div class="summary-number total-number" id="total-employees">-</div>
+                <div class="summary-label">Total Employees</div>
+            </div>
+            <div class="summary-card" onclick="filterBySummary('present')">
+                <div class="summary-number present-number" id="present-count">-</div>
+                <div class="summary-label">Present Today</div>
+            </div>
+            <div class="summary-card" onclick="filterBySummary('absent')">
+                <div class="summary-number absent-number" id="absent-count">-</div>
+                <div class="summary-label">Absent Today</div>
+            </div>
+        </div>
+
+        <div class="row equal-height-row" id="manager-daily-section">
+            <div class="col-lg-9">
+                <div class="card-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="section-title mb-0" id="manager-title" style="white-space: nowrap;"></h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3" id="manager-date-controls">
+                            <div class="d-flex align-items-center">
+                                <label class="filter-label" style="min-width: max-content;"><i class="fas fa-calendar me-1"></i> Select Date : &nbsp;</label>
+                                <input type="date" id="date-picker-manager" class="form-control border border-primary" style="max-width: 250px; min-width: 170px;">
+                                <i id="reset-to-today-manager" class="fa fa-refresh ms-3" style="font-size:24px; cursor: pointer;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="manager-table-container" class="table-container">
+                        <div class="loading-overlay" id="manager-table-loader">
+                             <div>
+                                <div class="loading-dots">
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                    <div class="dot"></div>
+                                </div>
+                                <div class="loading-text">Loading...</div>
+                            </div>
+                        </div>
+                        <table class="table table-hover fixed-table manager-table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Employee Name</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Checkin</th>
+                                    <th>Checkout</th>
+                                    <th style="text-align: center;">Work Time (hrs)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="main-data"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="card-container">
+                    <h4 class="section-title">Performance Overview</h4>
+                    <div class="row">
+                        <div class="col-12"><div class="stats-card"><div class="stats-label"><i class="fas fa-clock me-1"></i> Today's Hours</div><div class="stats-value" id="manager-today-hours">-</div></div></div>
+                        <div class="col-12"><div class="stats-card"><div class="stats-label"><i class="fas fa-calendar-week me-1"></i> Weekly Average</div><div class="stats-value" id="manager-weekly-hours">-</div></div></div>
+                        <div class="col-12"><div class="stats-card"><div class="stats-label"><i class="fas fa-calendar-alt me-1"></i> Monthly Average</div><div class="stats-value" id="manager-monthly-hours">-</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="report-container" class="card-container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center">
+                    <h4 class="section-title mb-3 mb-md-0">Team Attendance Report</h4>
+                    <div class="data-view-toggle">
+                        <button class="toggle-btn active" id="attendance-toggle" onclick="toggleDataView('attendance')">
+                            <i class="fas fa-calendar-check me-1"></i> Daily Data
+                        </button>
+                        <button class="toggle-btn" id="overtime-toggle" onclick="toggleDataView('overtime')">
+                            <i class="fas fa-clock me-1"></i> Overtime Data
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex">
+                    <button class="btn-reset me-2" id="reset-filters">
+                        <i class="fas fa-sync-alt me-1"></i> Reset
+                    </button>
+                    <div class="export-dropdown">
+                        <button class="btn-export" onclick="toggleExportDropdown()" id="exportBtn">
+                            <i class="fas fa-file-export me-1"></i> Export <i class="fas fa-chevron-down ms-1"></i>
+                        </button>
+                        <div class="export-dropdown-menu" id="exportDropdownMenu">
+                            <div class="export-dropdown-item" onclick="showExportModal('employee')">
+                                <i class="fas fa-user-check"></i> Employee Checkin
+                            </div>
+                            <div class="export-dropdown-item" onclick="showExportModal('overtime')">
+                                <i class="fas fa-clock"></i> Overtime Checkin
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center mb-3" id="admin-date-picker">
+                <label class="filter-label me-2"><i class="fas fa-calendar me-1"></i> Select Date:</label>
+                <input type="date" id="date-picker-admin" class="form-control border border-primary" style="max-width: 200px;">
+                <i id="reset-to-today-admin" class="fa fa-refresh ms-3" style="font-size:24px; cursor: pointer;"></i>
+            </div>
+            
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label class="filter-label"><i class="fas fa-building me-1"></i> Department</label>
+                    <select class="form-control form-select" id="department-filter"><option value="">All Departments</option></select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label"><i class="fas fa-user-tie me-1"></i> Reports To</label>
+                    <select class="form-control form-select" id="reports-to-filter"><option value="">All Managers</option></select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label"><i class="fas fa-search me-1"></i> Search Employee</label>
+                    <div class="search-container">
+                        <input class="form-control" id="dropdown-search" type="text" placeholder="Enter employee name..." style="padding-right: 35px;">
+                        <i class="fas fa-search search-icon"></i>
+                        <div class="dropdown-options" id="dropdown-options"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reports-table-container" class="table-container">
+                 <div class="loading-overlay" id="reports-table-loader">
+                    <div>
+                        <div class="loading-dots">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                        <div class="loading-text">Loading Reports...</div>
+                    </div>
+                </div>
+                <table class="table table-hover fixed-table attendance-view" id="main-data-table">
+                    <thead>
+                        <tr>
+                            <th>Profile</th>
+                            <th><div class="d-flex justify-content-between align-items-center">Employee Name <div class="d-flex flex-column"><button class="sort-btn" onclick="sortData('employee', 'asc')">↑</button><button class="sort-btn" onclick="sortData('employee', 'desc')">↓</button></div></div></th>
+                            <th><div class="d-flex justify-content-between align-items-center">Department <div class="d-flex flex-column"><button class="sort-btn" onclick="sortData('department', 'asc')">↑</button><button class="sort-btn" onclick="sortData('department', 'desc')">↓</button></div></div></th>
+                            <th id="reports-to-th" class="hide-column"><div class="d-flex justify-content-between align-items-center">Reports To<div class="d-flex flex-column"><button class="sort-btn" onclick="sortData('reports_to', 'asc')">↑</button><button class="sort-btn" onclick="sortData('reports_to', 'desc')">↓</button></div></div></th>
+                            <th id="status-th">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-light">Status</span>
+                                </div>
+                            </th>
+                            <th id="entry-time-th">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-light">Checkin</span>
+                                    <div class="d-flex flex-column">
+                                        <button class="sort-btn" onclick="sortData('entry_time', 'asc')">↑</button>
+                                        <button class="sort-btn" onclick="sortData('entry_time', 'desc')">↓</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th id="exit-time-th">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-light me-2">Checkout</span>
+                                    <div class="d-flex flex-column">
+                                        <button class="sort-btn" onclick="sortData('exit_time', 'asc')">↑</button>
+                                        <button class="sort-btn" onclick="sortData('exit_time', 'desc')">↓</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-light me-2" id="work-time-header">Work Time (hrs)</span>
+                                    <div class="d-flex flex-column">
+                                        <button class="sort-btn" onclick="sortData('work_time', 'asc')">↑</button>
+                                        <button class="sort-btn" onclick="sortData('work_time', 'desc')">↓</button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th id="more-btn-th">
+                                <span class="text-light">Action</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="reports-data"></tbody>
+                </table>
+                <div class="pagination-container">
+                    <div class="pagination-info"><span id="pagination-info"></span></div>
+                    <div class="pagination-controls">
+                        <div>
+                            <label for="records-per-page-select" class="me-2">Show:</label>
+                            <select class="form-select form-select-sm d-inline-block" id="records-per-page-select" style="width: auto;">
+                                <option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
+                            </select>
+                        </div>
+                        <nav><ul class="pagination pagination-sm mb-0" id="pagination-controls"></ul></nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="employeeDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-clock me-2"></i><span id="modal-title-text">Employee Details</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <h6 class="fw-bold" id="employee-modal-name"></h6>
+                        <div class="row">
+                            <div class="col-md-6"><small class="text-muted">Department:</small> <strong id="employee-modal-department">-</strong></div>
+                            <div class="col-md-6" id="reports-to-container"><small class="text-muted">Reports To:</small> <strong id="employee-modal-reports">-</strong></div>
+                        </div>
+                    </div>
+                    <div class="border-top pt-3 mb-2 performance-overview">
+                        <h6 class="mb-3">Performance Overview</h6>
+                        <div class="row">
+                            <div class="col-md-4"><div class="stats-card"><div class="stats-label">Today's Hours</div><div class="stats-value" id="employee-modal-today">-</div></div></div>
+                            <div class="col-md-4"><div class="stats-card"><div class="stats-label">Weekly Average</div><div class="stats-value" id="employee-modal-weekly">-</div></div></div>
+                            <div class="col-md-4"><div class="stats-card"><div class="stats-label">Monthly Average</div><div class="stats-value" id="employee-modal-monthly">-</div></div></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="mb-3">Check-in/Check-out Sessions</h6>
+                        <div id="logs-container"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="exportModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-file-export me-2"></i>Export Report</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="exportForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label for="export-employee" class="form-label"><i class="fas fa-user me-1"></i>Employee</label><select class="form-select" id="export-employee"><option value="">All Employees</option></select></div>
+                            <div class="col-md-6 mb-3"><label for="export-department" class="form-label"><i class="fas fa-building me-1"></i>Department</label><select class="form-select" id="export-department"><option value="">All Departments</option></select></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3"><label for="export-from-date" class="form-label"><i class="fas fa-calendar me-1"></i>From Date <span class="text-danger">*</span></label><input type="date" class="form-control" id="export-from-date" required></div>
+                            <div class="col-md-6 mb-3"><label for="export-to-date" class="form-label"><i class="fas fa-calendar me-1"></i>To Date <span class="text-danger">*</span></label><input type="date" class="form-control" id="export-to-date" required></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i>Cancel</button>
+                    <button class="btn-download" id="downloadCsv" onclick="processExport()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 3v10m0 0l4-4m-4 4l-4-4M4 21h16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- STATE & CONFIG ---
+        let currentPage = 1, recordsPerPage = 10, totalRecords = 0;
+        let allEmployeeData = [], filteredData = [];
+        let overtimeEmployeeData = [];
+        let currentDataView = 'attendance'; // 'attendance' or 'overtime'
+        let currentDate = new Date().toISOString().split('T')[0];
+        let managerData = null;
+        let isAdminUser = false, searchTimeout, activeSummaryFilter = 'total';
+        let currentExportType = 'employee'; // 'employee' or 'overtime'
+        const API_BASE_URL = `${window.location.origin}/api/method/clean_plus.services.attendance_api_cp.fetch_checkins`;
+        const EXPORT_API_URL = `${window.location.origin}/api/method/clean_plus.services.export.export_attendance`;
+        const OVERTIME_API_URL = `${window.location.origin}/api/method/clean_plus.services.overtime.fetch_overtime`;
+        const OVERTIME_EXPORT_API_URL = `${window.location.origin}/api/method/clean_plus.services.export.export_overtime_attendance`;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDatePickers();
+            setupEventListeners();
+            loadDashboardData();
+        });
+
+        function initializeDatePickers() {
+            const today = new Date().toISOString().split('T')[0];
+            ['date-picker-manager', 'date-picker-admin', 'export-from-date', 'export-to-date'].forEach(id => {
+                const picker = document.getElementById(id);
+                if (picker) {
+                    if (id.includes('date-picker')) picker.value = today;
+                    picker.setAttribute("max", today);
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('date-picker-manager').addEventListener('change', handleDateChange);
+            document.getElementById('date-picker-admin').addEventListener('change', handleDateChange);
+            document.getElementById('reset-to-today-manager').addEventListener('click', resetToToday);
+            document.getElementById('reset-to-today-admin').addEventListener('click', resetToToday);
+            document.getElementById('records-per-page-select').addEventListener('change', changeRecordsPerPage);
+            document.getElementById('department-filter').addEventListener('change', handleDepartmentFilter);
+            document.getElementById('reports-to-filter').addEventListener('change', handleReportsToFilter);
+            document.getElementById('dropdown-search').addEventListener('input', handleSearchInput);
+            document.getElementById('dropdown-search').addEventListener('focus', showEmployeeDropdown);
+            document.getElementById('dropdown-search').addEventListener('blur', () => setTimeout(hideEmployeeDropdown, 150));
+            document.getElementById('reset-filters').addEventListener('click', resetFilters);
+            document.getElementById('export-employee').addEventListener('change', handleExportEmployeeChange);
+            document.getElementById('export-department').addEventListener('change', handleExportDepartmentChange);
+        }
+
+        // --- LOADING & API ---
+        function showLoading(containerId) {
+            const container = document.getElementById(containerId);
+            const loader = document.getElementById(containerId.replace('container', 'loader'));
+            if (container && loader) {
+                container.classList.add('loading-state');
+                loader.classList.add('show');
+            }
+        }
+
+        function hideLoading(containerId) {
+            const container = document.getElementById(containerId);
+            const loader = document.getElementById(containerId.replace('container', 'loader'));
+            if (container && loader) {
+                container.classList.remove('loading-state');
+                loader.classList.remove('show');
+            }
+        }
+
+        async function loadDashboardData() {
+            showLoading('manager-table-container');
+            showLoading('reports-table-container');
+            
+            overtimeEmployeeData = [];
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}?specific_date=${currentDate}`);
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                const data = await response.json();
+                const message = data.message || data;
+                
+                processApiResponse(message);
+                
+                if (currentDataView === 'overtime') {
+                    const overtimeResponse = await fetchOvertimeData(currentDate);
+                    if (overtimeResponse && !overtimeResponse.error) {
+                        processOvertimeResponse(overtimeResponse);
+                    }
+                }
+                
+                updateDashboard();
+                updateUserInterface();
+                populateEmployeeData();
+                populateFilterDropdowns();
+                populateExportModal();
+            } catch (error) {
+                showErrorMessage(error.message);
+            } finally {
+                hideLoading('manager-table-container');
+                hideLoading('reports-table-container');
+            }
+        }
+
+        async function fetchOvertimeData(date) {
+            const url = new URL(OVERTIME_API_URL);
+            url.searchParams.append("ot_date", date);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                const data = await response.json();
+                return data.message || data;
+            } catch (error) {
+                console.error('Overtime API call failed:', error);
+                if (error.name === 'AbortError') return { error: 'Request timeout. Server is taking too long.' };
+                return { error: `An error occurred: ${error.message}` };
+            }
+        }
+
+        // --- DATA PROCESSING & UI ---
+        function processApiResponse(response) {
+            isAdminUser = response.user_id === "Administrator";
+            managerData = response.manager_data || null;
+            allEmployeeData = Object.values(response.subordinates_data || {})
+                .map(empData => createEmployeeRecord(empData))
+                .filter(Boolean)
+                .sort((a, b) => a.employee.localeCompare(b.employee));
+        }
+
+        function createEmployeeRecord(data) {
+            const info = data?.employee_info || {};
+            const daily = data?.daily_data || {};
+            return {
+                id: info.name, image: info.image,
+                employee: info.emp_display_name || info.name,
+                department: info.department || 'N/A', 
+                reports_to: info.reports_to || 'N/A',
+                status: daily.status || 'Absent', entry_time: daily.entry_time || '-', exit_time: daily.exit_time || '-',
+                work_time: daily.daily_working_hours || 0,
+                weekly_avg: data.weekly_summary?.average_work_hours || 0,
+                monthly_avg: data.monthly_summary?.average_work_hours || 0,
+                checkin_pairs: daily.checkin_pairs || [], raw_data: data
+            };
+        }
+
+        function processOvertimeResponse(response) {
+            const rawOvertimeList = Array.isArray(response) ? response : [];
+            overtimeEmployeeData = rawOvertimeList.map(ot_record => {
+                const masterRecord = allEmployeeData.find(emp => emp.employee === ot_record.employee_name);
+                const empId = masterRecord ? masterRecord.id : ot_record.employee_name;
+                return createOvertimeRecord(ot_record, empId);
+            }).filter(Boolean).sort((a, b) => a.employee.localeCompare(b.employee));
+        }
+
+        function createOvertimeRecord(empData, empId) {
+            const masterRecord = allEmployeeData.find(emp => emp.employee === empData.employee_name);
+            return {
+                id: empId,
+                image: masterRecord ? masterRecord.image : null,
+                employee: empData.employee_name || empId,
+                department: empData.department || 'Unknown',
+                reports_to: empData.reports_to || 'N/A',
+                entry_time: empData.first_in || '-',
+                exit_time: empData.last_out || '-',
+                overtime_hours: empData.total_overtime || 0
+            };
+        }
+
+        function updateDashboard() {
+            let presentCount = allEmployeeData.filter(emp => emp.status === 'Present').length;
+            let totalCount = allEmployeeData.length;
+            
+            // Include manager in counts if not admin
+            if (!isAdminUser && managerData) {
+                const managerRecord = createEmployeeRecord(managerData);
+				if (managerRecord && managerRecord.status === 'Present') {
+					presentCount += 1;
+				}
+                if (managerRecord.status === 'Present') {
+                    presentCount += 1;
+                }
+                
+                document.getElementById('manager-today-hours').textContent = formatHours(managerData.daily_data?.daily_working_hours);
+                document.getElementById('manager-weekly-hours').textContent = formatHours(managerData.weekly_summary?.average_work_hours);
+                document.getElementById('manager-monthly-hours').textContent = formatHours(managerData.monthly_summary?.average_work_hours);
+            }
+            
+            document.getElementById('total-employees').textContent = totalCount;
+            document.getElementById('present-count').textContent = presentCount;
+            document.getElementById('absent-count').textContent = totalCount - presentCount;
+        }
+
+        // function updateUserInterface() {
+        //     const userName = isAdminUser ? 'Administrator' : (managerData?.employee_info?.emp_display_name || 'Manager');
+        //     document.getElementById('current-user-name').textContent = userName;
+        //     document.getElementById('manager-title').textContent = userName + ' - Daily Summary';
+            
+        //     const managerSection = document.getElementById('manager-daily-section');
+        //     const adminDatePicker = document.getElementById('admin-date-picker');
+        //     const reportContainer = document.getElementById('report-container');
+            
+        //     if (isAdminUser) {
+        //         managerSection.style.display = 'none';
+        //         adminDatePicker.style.display = 'flex';
+        //     } else {
+        //         managerSection.style.display = 'flex';
+        //         adminDatePicker.style.display = 'none';
+        //         reportContainer.style.display = allEmployeeData.length === 0 ? 'none' : 'block';
+        //         populateManagerTable();
+        //     }
+        // }
+
+        function updateUserInterface() {
+            const userName = isAdminUser ? 'Administrator' : (managerData?.employee_info?.emp_display_name || 'Manager');
+            document.getElementById('current-user-name').textContent = userName;
+            
+            const managerSection = document.getElementById('manager-daily-section');
+            const adminDatePicker = document.getElementById('admin-date-picker');
+            const reportContainer = document.getElementById('report-container');
+            
+            if (isAdminUser) {
+                // Admin view: hide manager section, show date picker
+                managerSection.style.display = 'none';
+                adminDatePicker.style.display = 'flex';
+                
+                // Hide report container if no employee data
+                reportContainer.style.display = allEmployeeData.length === 0 ? 'none' : 'block';
+            } else {
+                // Manager view: hide admin date picker
+                adminDatePicker.style.display = 'none';
+                
+                // Check if manager data exists and is valid
+                if (!managerData || !managerData.employee_info) {
+                    // No manager data - hide manager section
+                    managerSection.style.display = 'none';
+                } else {
+                    // Manager data exists - show and populate manager section
+                    managerSection.style.display = 'flex';
+                    document.getElementById('manager-title').textContent = userName + ' - Daily Summary';
+                    
+                    // Populate manager performance stats
+                    document.getElementById('manager-today-hours').textContent = formatHours(managerData.daily_data?.daily_working_hours);
+                    document.getElementById('manager-weekly-hours').textContent = formatHours(managerData.weekly_summary?.average_work_hours);
+                    document.getElementById('manager-monthly-hours').textContent = formatHours(managerData.monthly_summary?.average_work_hours);
+                    
+                    // Populate manager table
+                    populateManagerTable();
+                }
+                
+                // Hide report container if no subordinate data
+                reportContainer.style.display = allEmployeeData.length === 0 ? 'none' : 'block';
+            }
+        }
+
+        function populateManagerTable() {
+            const tbody = document.getElementById('main-data');
+            if (!managerData?.employee_info) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">Manager data not available.</td></tr>';
+                return;
+            }
+            const managerRecord = createEmployeeRecord(managerData);
+            const imageUrl = managerRecord.image ? `${window.location.origin}${managerRecord.image}` : getDefaultImage();
+            tbody.innerHTML = `
+                <tr>
+                    <td class="image-cell" style="--hover-image: url('${imageUrl}')">
+                        <img class="employee-image" src="${imageUrl}" alt="${managerRecord.employee}" onerror="this.src=getDefaultImage(); this.parentElement.style.setProperty('--hover-image', 'url(' + getDefaultImage() + ')');"/>
+                    </td>
+                    <td>${managerRecord.employee}</td><td>${managerRecord.department}</td>
+                    <td style="text-align: center;">${getStatusBadge(managerRecord)}</td><td>${managerRecord.entry_time}</td>
+                    <td class="${getExitTimeDisplay(managerRecord).includes('Ongoing') ? 'ongoing-session' : ''}">${getExitTimeDisplay(managerRecord)}</td>
+                    <td style="text-align: center;">${(managerRecord.work_time || 0).toFixed(2)}</td>
+                    <td><button class="btn btn-sm more-button" onclick="showManagerDetails()"><i class="fas fa-eye me-1"></i>More</button></td>
+                </tr>`;
+        }
+        
+        // --- HIERARCHICAL FILTER HANDLERS ---
+        function handleDepartmentFilter() {
+            document.getElementById('reports-to-filter').value = '';
+            updateReportsToDropdown();
+            applyFilters();
+        }
+
+        function handleReportsToFilter() { applyFilters(); }
+
+        function handleSearchInput() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                applyFilters();
+                showEmployeeDropdown();
+            }, 300);
+        }
+
+        function resetFilters() {
+            ['department-filter', 'reports-to-filter', 'dropdown-search'].forEach(id => document.getElementById(id).value = '');
+            activeSummaryFilter = 'total';
+            populateFilterDropdowns();
+            applyFilters();
+        }
+
+        // --- DROPDOWN POPULATION FUNCTIONS ---
+        function populateFilterDropdowns() {
+            const dataSource = getCurrentDataSource();
+            if (dataSource.length === 0) return;
+            populateDepartmentDropdown(dataSource);
+            updateReportsToDropdown();
+        }
+
+        function populateDepartmentDropdown(dataSource) {
+            const departments = [...new Set(dataSource.map(e => e.department).filter(d => d && d !== 'N/A'))].sort();
+            populateSelect('department-filter', departments, 'All Departments');
+        }
+
+        function updateReportsToDropdown() {
+            const selectedDept = document.getElementById('department-filter').value;
+            const dataSource = getCurrentDataSource();
+            let filteredEmployees = selectedDept ? dataSource.filter(e => e.department === selectedDept) : dataSource;
+            const managers = [...new Set(filteredEmployees.map(e => e.reports_to).filter(m => m && m !== 'N/A'))].sort();
+            populateSelect('reports-to-filter', managers, 'All Managers');
+        }
+
+        // --- EXPORT MODAL HANDLERS ---
+        function handleExportEmployeeChange(e) {
+			const exportDept = document.getElementById('export-department');
+			const employeeId = e.target.value;
+
+			if (!employeeId) {
+				exportDept.value = '';
+				exportDept.disabled = false;
+				return;
+			}
+
+			// Try find employee in subordinates
+			let emp = allEmployeeData.find(x => x.id === employeeId);
+
+			// If not found, try manager (managerRecord uses createEmployeeRecord(managerData))
+			if (!emp && managerData && managerData.employee_info) {
+				const mgrRecord = createEmployeeRecord(managerData);
+				if (mgrRecord && mgrRecord.id === employeeId) emp = mgrRecord;
+			}
+
+			if (emp) {
+				exportDept.value = emp.department || '';
+				exportDept.disabled = true;
+			} else {
+				// fallback: enable department field if something unexpected selected
+				exportDept.value = '';
+				exportDept.disabled = false;
+			}
+		}
+
+        
+        function handleExportDepartmentChange() { /* No action needed */ }
+
+        // --- FILTER APPLICATION ---
+        function applyFilters() {
+            const dept = document.getElementById('department-filter').value;
+            const manager = document.getElementById('reports-to-filter').value;
+            const search = document.getElementById('dropdown-search').value.toLowerCase();
+            const dataSource = getCurrentDataSource();
+            
+            filteredData = dataSource.filter(e => 
+                (!dept || e.department === dept) && 
+                (!manager || e.reports_to === manager) && 
+                (e.employee.toLowerCase().includes(search)) &&
+                (activeSummaryFilter === 'total' || 
+                (activeSummaryFilter === 'present' && e.status === 'Present') || 
+                (activeSummaryFilter === 'absent' && e.status === 'Absent'))
+            );
+            
+            totalRecords = filteredData.length;
+            currentPage = 1;
+            displayCurrentPage();
+            updatePaginationInfo();
+            generatePaginationControls();
+        }
+        
+        window.filterBySummary = function(type) { 
+            activeSummaryFilter = type; 
+            ['department-filter', 'reports-to-filter', 'dropdown-search'].forEach(id => document.getElementById(id).value = '');
+            populateFilterDropdowns();
+            applyFilters(); 
+        };
+
+        function getCurrentDataSource() {
+            return currentDataView === 'overtime' ? overtimeEmployeeData : allEmployeeData;
+        }
+
+        async function toggleDataView(viewType) {
+            currentDataView = viewType;
+            document.getElementById('attendance-toggle').classList.toggle('active', viewType === 'attendance');
+            document.getElementById('overtime-toggle').classList.toggle('active', viewType === 'overtime');
+            
+            if (viewType === 'overtime' && overtimeEmployeeData.length === 0) {
+                showLoading('reports-table-container');
+                try {
+                    const overtimeResponse = await fetchOvertimeData(currentDate);
+                    if (overtimeResponse && !overtimeResponse.error) {
+                        processOvertimeResponse(overtimeResponse);
+                    } else {
+                        showErrorMessage(overtimeResponse.error || "Could not fetch overtime data.");
+                    }
+                } catch (error) {
+                    showErrorMessage("An error occurred while fetching overtime data.");
+                } finally {
+                    hideLoading('reports-table-container');
+                }
+            }
+            updateTableLayout(viewType);
+            populateEmployeeData();
+        }
+
+        function updateTableLayout(viewType) {
+            const table = document.getElementById('main-data-table');
+            const workTimeHeader = document.getElementById('work-time-header');
+            const reportsToTh = document.getElementById('reports-to-th');
+            const statusTh = document.getElementById('status-th');
+            const actionsTh = document.getElementById('more-btn-th');
+            const isAttendanceView = viewType === 'attendance';
+
+            table.className = isAttendanceView ? 'table table-hover fixed-table attendance-view' : 'table table-hover fixed-table overtime-view';
+            workTimeHeader.textContent = isAttendanceView ? 'Work Time (hrs)' : 'Overtime (hrs)';
+            
+            reportsToTh.classList.toggle('hide-column', isAttendanceView);
+            statusTh.classList.toggle('hide-column', !isAttendanceView);
+            actionsTh.classList.toggle('hide-column', !isAttendanceView);
+
+            const workBtns = workTimeHeader.parentElement.querySelectorAll('.sort-btn');
+            const sortField = isAttendanceView ? 'work_time' : 'overtime_hours';
+            workBtns[0].setAttribute('onclick', `sortData('${sortField}', 'asc')`);
+            workBtns[1].setAttribute('onclick', `sortData('${sortField}', 'desc')`);
+
+            displayCurrentPage();
+        }
+
+        // --- RENDERING ---
+        function displayCurrentPage() {
+            const start = (currentPage - 1) * recordsPerPage;
+            const end = start + recordsPerPage;
+            const pageData = filteredData.slice(start, end);
+            const tbody = document.getElementById('reports-data');
+            
+            if (pageData.length === 0) {
+                const colspan = currentDataView === 'attendance' ? 9 : 7;
+                tbody.innerHTML = `<tr><td colspan="${colspan}" class="text-center">No matching records found.</td></tr>`;
+                return;
+            }
+            
+            tbody.innerHTML = pageData.map(employee => 
+                currentDataView === 'attendance' ? generateAttendanceRow(employee) : generateOvertimeRow(employee)
+            ).join('');
+        }
+
+        function generateAttendanceRow(employee) {
+            const imageUrl = employee.image ? `${window.location.origin}${employee.image}` : getDefaultImage();
+            return `
+                <tr>
+                    <td class="image-cell" style="--hover-image: url('${imageUrl}')">
+                        <img class="employee-image" src="${imageUrl}" alt="${employee.employee}" onerror="this.src=getDefaultImage(); this.parentElement.style.setProperty('--hover-image', 'url(' + getDefaultImage() + ')');"/>
+                    </td>
+                    <td>${employee.employee}</td>
+                    <td>${employee.department}</td>
+                    <td class="hide-column">${employee.reports_to}</td>
+                    <td>${getStatusBadge(employee)}</td>
+                    <td style="text-align: center;">${employee.entry_time}</td>
+                    <td style="text-align: center;" class="${getExitTimeDisplay(employee).includes('Ongoing') ? 'ongoing-session' : ''}">${getExitTimeDisplay(employee)}</td>
+                    <td style="text-align: center;"><strong>${formatAvgHours(employee.work_time)}</strong></td>
+                    <td><button class="btn btn-sm more-button" onclick="showEmployeeDetails('${employee.id}')"><i class="fas fa-eye me-1"></i>More</button></td>
+                </tr>`;
+        }
+
+        function generateOvertimeRow(employee) {
+            const imageUrl = employee.image ? `${window.location.origin}${employee.image}` : getDefaultImage();
+            return `
+                <tr>
+                    <td class="image-cell" style="--hover-image: url('${imageUrl}')">
+                        <img class="employee-image" src="${imageUrl}" alt="${employee.employee}" onerror="this.src=getDefaultImage(); this.parentElement.style.setProperty('--hover-image','url(' + getDefaultImage() + ')')"/>
+                    </td>
+                    <td>${employee.employee}</td>
+                    <td>${employee.department}</td>
+                    <td>${employee.reports_to}</td>
+                    <td class="hide-column"></td>
+                    <td>${employee.entry_time}</td>
+                    <td>${employee.exit_time}</td>
+                    <td><strong>${(employee.overtime_hours || 0)}h</strong></td>
+                    <td class="hide-column"></td>
+                </tr>`;
+        }
+
+        // --- UTILITIES ---
+        const formatHours = h => (typeof h === 'number' && h > 0) ? h.toFixed(2) : '-';
+        const formatAvgHours = h => (typeof h === 'number' && h > 0) ? `${h.toFixed(2)}h` : '-';
+        const getDefaultImage = () => 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNlNWU3ZWIiLz4KPHBhdGggZD0iTTIwIDIwYzIuNzYgMCA1LTIuMjQgNS01cy0yLjI0LTUtNS01LTUgMi4yNC01IDUgMi4yNCA1IDUgNXptMCAyYy0zLjMzIDAtMTAgMS42Ny0xMCA1djNoMjB2LTNjMC0zLjMzLTYuNjctNS0xMC01eiIgZmlsbD0iIzljYTNhZiIvPgo8L3N2Zz4K';
+        
+        const getStatusBadge = (emp) => {
+            switch (emp.status) {
+                case "Present": return '<span class="status-badge status-present">Present</span>';
+                case "On Leave": return '<span class="status-badge status-onleave">On Leave</span>';
+                case "Halfday": return '<span class="status-badge status-halfday">Half Day</span>';
+                case "Holiday": return '<span class="status-badge status-holiday">Holiday</span>';
+                case "LWP": return '<span class="status-badge status-lwp">LWP</span>';
+                default: return `<span class="status-badge status-absent">${emp.status || 'Absent'}</span>`;
+            }
+        };
+
+        // const getExitTimeDisplay = emp => (emp.raw_data?.daily_data?.has_ongoing_session || emp.checkin_pairs?.some(p => p.ongoing)) ? 'Ongoing' : (emp.exit_time || "-");
+        
+        const getExitTimeDisplay = emp => {
+        // 1️⃣ Unclosed session (past date)
+        if (emp.checkin_pairs?.some(p => p.out_time === 'Unclosed')) {
+        return '<span class="status-badge status-unclosed">Unclosed</span>';
+        }
+
+        // 2️⃣ Ongoing session (TODAY only, backend-driven)
+        if (emp.raw_data?.daily_data?.has_ongoing_session || emp.checkin_pairs?.some(p => p.ongoing)) {
+        return 'Ongoing';
+        }
+
+        // 3️⃣ Normal checkout time
+        return emp.exit_time || "-";
+        };
+
+        function populateSelect(id, options, defaultLabel) {
+            const select = document.getElementById(id);
+            const val = select.value;
+            select.innerHTML = `<option value="">${defaultLabel}</option>`;
+            options.forEach(opt => select.add(new Option(opt.text || opt, opt.value || opt)));
+            select.value = val;
+        }
+
+        function showErrorMessage(message) {
+            const cols = currentDataView === 'attendance' ? 9 : 7;
+            const errorRow = `<tr><td colspan="${cols}" class="error-message">${message}</td></tr>`;
+            document.getElementById('reports-data').innerHTML = errorRow;
+            document.getElementById('main-data').innerHTML = `<tr><td colspan="8" class="error-message">${message}</td></tr>`;
+        }
+        
+        // --- MANAGER & EMPLOYEE DETAILS ---
+        window.showManagerDetails = function() {
+            if (!managerData) return;
+            const managerRecord = createEmployeeRecord(managerData);
+            document.getElementById('modal-title-text').textContent = 'Manager Details';
+            document.getElementById('employee-modal-name').textContent = managerRecord.employee;
+            document.getElementById('employee-modal-department').textContent = managerRecord.department;
+            document.getElementById('reports-to-container').style.display = 'none';
+            document.querySelector('.performance-overview').classList.add('manager-hidden');
+            displayCheckinSessions(managerRecord);
+            new bootstrap.Modal(document.getElementById('employeeDetailsModal')).show();
+        };
+
+        window.showEmployeeDetails = function(employeeId) {
+            const emp = allEmployeeData.find(e => e.id === employeeId);
+            if (!emp) return;
+            document.getElementById('modal-title-text').textContent = 'Employee Details';
+            document.getElementById('reports-to-container').style.display = 'block';
+            document.querySelector('.performance-overview').classList.remove('manager-hidden');
+            document.getElementById('employee-modal-name').textContent = emp.employee;
+            document.getElementById('employee-modal-department').textContent = emp.department;
+            document.getElementById('employee-modal-reports').textContent = emp.reports_to;
+            document.getElementById('employee-modal-today').textContent = formatAvgHours(emp.work_time);
+            document.getElementById('employee-modal-weekly').textContent = formatAvgHours(emp.weekly_avg);
+            document.getElementById('employee-modal-monthly').textContent = formatAvgHours(emp.monthly_avg);
+            displayCheckinSessions(emp);
+            new bootstrap.Modal(document.getElementById('employeeDetailsModal')).show();
+        };
+
+        function displayCheckinSessions(employee) {
+            const logsContainer = document.getElementById('logs-container');
+            if (employee.checkin_pairs.length > 0) {
+                let totalHours = 0;
+                logsContainer.innerHTML = `<div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Session</th><th>Check In</th><th>Check Out</th><th>Duration</th><th>Status</th></tr></thead><tbody>${employee.checkin_pairs.map((p, i) => {
+                    totalHours += p.duration || 0;
+                    const status = p.ongoing ? '<span class="badge bg-success">🟢 Ongoing</span>' : (p.auto_closed ? '<span class="badge bg-warning text-dark">Auto-closed</span>' : '<span class="badge bg-secondary">Completed</span>');
+                    return `<tr class="${p.ongoing ? 'table-success' : ''}"><td><strong>Session ${i+1}</strong></td><td>${p.in_time || '-'}</td><td>${p.out_time || '-'}</td><td>${(p.duration || 0).toFixed(2)}h</td><td>${status}</td></tr>`;
+                }).join('')}
+                <tr class="table-info fw-bold"><td><strong>Total</strong></td><td colspan="2"><strong>Total Work Time</strong></td><td><strong>${totalHours.toFixed(2)} hrs</strong></td><td></td></tr>
+                </tbody></table></div>`;
+            } else {
+                logsContainer.innerHTML = '<p class="text-muted">No check-in/check-out data available for this date.</p>';
+            }
+        }
+
+        window.sortData = (field, order) => {
+            filteredData.sort((a, b) => {
+                let valA = a[field], valB = b[field];
+                const timeToMinutes = t => !t || t === '-' ? 0 : t.split(':').reduce((h, m) => h * 60 + +m);
+                
+                if (['work_time', 'weekly_avg', 'monthly_avg', 'overtime_hours'].includes(field)) {
+                    valA = parseFloat(valA) || 0;
+                    valB = parseFloat(valB) || 0;            
+                } else if (['entry_time', 'exit_time'].includes(field)) {
+                    valA = timeToMinutes(valA);
+                    valB = timeToMinutes(valB);
+                } else {
+                    valA = String(valA || '').toLowerCase();
+                    valB = String(valB || '').toLowerCase();
+                }
+
+                if (valA < valB) return order === 'asc' ? -1 : 1;
+                if (valA > valB) return order === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            currentPage = 1;
+            displayCurrentPage();
+            updatePaginationInfo();
+            generatePaginationControls();
+        };
+        
+        // --- Additional Functions ---
+        function populateEmployeeData() {
+            filteredData = [...getCurrentDataSource()];
+            totalRecords = filteredData.length;
+            currentPage = 1;
+            applyFilters();
+        }
+        
+        const hideEmployeeDropdown = () => document.getElementById('dropdown-options').style.display = 'none';
+        const selectEmployee = (name) => { document.getElementById('dropdown-search').value = name; hideEmployeeDropdown(); applyFilters(); };
+        
+        const showEmployeeDropdown = () => {
+            const dropdown = document.getElementById('dropdown-options');
+            const searchVal = document.getElementById('dropdown-search').value.toLowerCase();
+            const availableEmployees = filteredData.filter(emp => emp.employee.toLowerCase().includes(searchVal)).sort((a, b) => a.employee.localeCompare(b.employee));
+            if (availableEmployees.length === 0) {
+                dropdown.innerHTML = '<div class="dropdown-item text-muted">No employees match filters</div>';
+            } else {
+                dropdown.innerHTML = availableEmployees.map(employee => 
+                    `<div class="dropdown-item" onmousedown="event.preventDefault(); selectEmployee('${employee.employee}');">${employee.employee}</div>`
+                ).join('');
+            }
+            dropdown.style.display = availableEmployees.length > 0 ? 'block' : 'none';
+        };
+        
+        const changeRecordsPerPage = () => { recordsPerPage = parseInt(document.getElementById('records-per-page-select').value, 10); goToPage(1); };
+        const updatePaginationInfo = () => { const s = totalRecords>0?(currentPage-1)*recordsPerPage+1:0, e = Math.min(currentPage*recordsPerPage,totalRecords); document.getElementById('pagination-info').textContent=`Showing ${s} to ${e} of ${totalRecords} entries`; };
+        const generatePaginationControls = () => { 
+            const t = Math.ceil(totalRecords/recordsPerPage), c = document.getElementById('pagination-controls'); 
+            if(t<=1){c.innerHTML='';return} 
+            let h=`<li class="page-item ${currentPage===1?'disabled':''}"><button class="page-link" onclick="goToPage(${currentPage-1})">&laquo;</button></li>`; 
+            for(let i=1;i<=t;i++)h+=`<li class="page-item ${i===currentPage?'active':''}"><button class="page-link" onclick="goToPage(${i})">${i}</button></li>`; 
+            h+=`<li class="page-item ${currentPage===t?'disabled':''}"><button class="page-link" onclick="goToPage(${currentPage+1})">&raquo;</button></li>`; 
+            c.innerHTML=h; 
+        };
+        
+        window.goToPage = (p) => { 
+            if (p>=1&&p<=Math.ceil(totalRecords/recordsPerPage)){
+                currentPage=p;
+                displayCurrentPage();
+                updatePaginationInfo();
+                generatePaginationControls()
+            }
+        };
+        
+
+        
+
+        // --- DATE HANDLERS ---
+        function handleDateChange(event) {
+            currentDate = event.target.value;
+            document.getElementById('date-picker-manager').value = currentDate;
+            document.getElementById('date-picker-admin').value = currentDate;
+            loadDashboardData();
+        }
+
+        function resetToToday() {
+            const today = new Date().toISOString().split('T')[0];
+            if (currentDate !== today) {
+                currentDate = today;
+                document.getElementById('date-picker-manager').value = today;
+                document.getElementById('date-picker-admin').value = today;
+                loadDashboardData();
+            }
+        }
+
+        // --- EXPORT MODAL ---
+        function toggleExportDropdown() {
+            const dropdown = document.getElementById('exportDropdownMenu');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('exportDropdownMenu');
+            const exportBtn = document.getElementById('exportBtn');
+            
+            if (dropdown && exportBtn && 
+                !exportBtn.contains(event.target) && 
+                !dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        function populateExportModal() {
+			// Build employee options from subordinates
+			const employeeOptions = allEmployeeData.map(e => ({ value: e.id, text: e.employee }));
+
+			// If manager exists and is not Administrator (i.e. managerData present), add manager as an option
+			if (managerData && managerData.employee_info) {
+				const mgr = createEmployeeRecord(managerData);
+				// Avoid duplicates: add only if not already present
+				if (!employeeOptions.some(opt => opt.value === mgr.id)) {
+					// You can choose to push at start or end. I'll add at the top so it's easy to find:
+					employeeOptions.unshift({ value: mgr.id, text: mgr.employee + ' (Manager)' });
+				}
+			}
+
+			populateSelect('export-employee', employeeOptions, 'All Employees');
+
+			// Departments from subordinates
+			const deptSet = new Set(allEmployeeData.map(e => e.department).filter(Boolean));
+
+			// Include manager department
+			if (managerData && managerData.employee_info) {
+				const mgrDept = managerData.employee_info.department || managerData.employee_info.department_name || null;
+				if (mgrDept) deptSet.add(mgrDept);
+			}
+
+			const departments = Array.from(deptSet).sort();
+			populateSelect('export-department', departments, 'All Departments');
+		}
+
+
+        window.showExportModal = (exportType) => {
+            // Close dropdown menu
+            document.getElementById('exportDropdownMenu').classList.remove('show');
+            
+            // Set export type
+            currentExportType = exportType;
+            
+            // Update modal title based on export type
+            const modalTitle = document.querySelector('#exportModal .modal-title');
+            if (exportType === 'overtime') {
+                modalTitle.innerHTML = '<i class="fas fa-clock me-2"></i>Export Overtime Report';
+            } else {
+                modalTitle.innerHTML = '<i class="fas fa-file-export me-2"></i>Export Attendance Report';
+            }
+            
+            document.getElementById('exportForm').reset();
+            document.getElementById('export-department').disabled = false;
+            new bootstrap.Modal(document.getElementById('exportModal')).show();
+        };
+
+        window.processExport = async () => {
+            const employeeId = document.getElementById('export-employee').value;
+            const department = document.getElementById('export-department').value;
+            const fromDate = document.getElementById('export-from-date').value;
+            const toDate = document.getElementById('export-to-date').value;
+            
+            if (!fromDate || !toDate) { alert('Please select both From Date and To Date.'); return; }
+            if (new Date(fromDate) > new Date(toDate)) { alert('The "From" date cannot be later than the "To" date.'); return; }
+            
+            // Determine which API to use based on export type
+            const apiUrl = currentExportType === 'overtime' ? OVERTIME_EXPORT_API_URL : EXPORT_API_URL;
+            const filePrefix = currentExportType === 'overtime' ? 'overtime_report' : 'attendance_report';
+            
+            let url = `${apiUrl}?start=${fromDate}&end=${toDate}`;
+            if (employeeId) url += `&emp=${employeeId}`;
+            if (department) url += `&dept=${department}`;            
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Export failed.');
+                
+                const blob = await response.blob();
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${filePrefix}_${fromDate}_to_${toDate}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+                
+                bootstrap.Modal.getInstance(document.getElementById('exportModal')).hide();
+            } catch (error) {
+                alert(`Export failed: ${error.message}`);
+            }
+        };
+        </script>
+</body>
+</html>

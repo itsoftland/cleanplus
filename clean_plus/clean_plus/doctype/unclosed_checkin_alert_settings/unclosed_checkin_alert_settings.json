@@ -1,0 +1,64 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-03-11 10:20:54.489355",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "notification_time_section",
+  "alert_time",
+  "users_to_notify_section",
+  "notify_users"
+ ],
+ "fields": [
+  {
+   "description": "Time at which the daily scheduled notification will fire (e.g. 09:00:00)",
+   "fieldname": "alert_time",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Scheduled Alert Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "notification_time_section",
+   "fieldtype": "Section Break",
+   "label": "Notification Time"
+  },
+  {
+   "fieldname": "users_to_notify_section",
+   "fieldtype": "Section Break",
+   "label": "Users to Notify"
+  },
+  {
+   "fieldname": "notify_users",
+   "fieldtype": "Table",
+   "label": "Notify Users",
+   "options": "Unclosed Checkin Alert User"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-03-11 10:26:10.159487",
+ "modified_by": "Administrator",
+ "module": "Clean Plus",
+ "name": "Unclosed Checkin Alert Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
